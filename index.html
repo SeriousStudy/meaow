@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prime Time | Interstellar Command</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --nebula-1: #1a0033;
+        --nebula-2: #000d1a;
+        --accent: #00f2ff;
+      }
+      body {
+        font-family: 'Inter', sans-serif;
+        margin: 0;
+        background-color: #000;
+        color: white;
+        user-select: none;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scroll-behavior: smooth;
+        cursor: none; /* Hide default cursor for professional custom one */
+      }
+      .font-num { font-family: 'Space Grotesk', sans-serif; }
+      .font-mono { font-family: 'JetBrains Mono', monospace; }
+      
+      /* Professional Circle Cursor */
+      #custom-cursor {
+        position: fixed;
+        width: 32px;
+        height: 32px;
+        border: 2px solid rgba(0, 242, 255, 0.5);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transition: transform 0.15s ease-out, border-color 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: translate(-50%, -50%);
+      }
+      #custom-cursor::after {
+        content: '';
+        width: 4px;
+        height: 4px;
+        background: #00f2ff;
+        border-radius: 50%;
+        box-shadow: 0 0 10px #00f2ff;
+      }
+      .cursor-clicking {
+        transform: translate(-50%, -50%) scale(0.8) !important;
+        border-color: #fff !important;
+      }
+      .cursor-hover {
+        transform: translate(-50%, -50%) scale(1.5) !important;
+        background: rgba(0, 242, 255, 0.1);
+        border-color: #00f2ff !important;
+      }
+
+      #particle-canvas {
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        pointer-events: none;
+      }
+
+      .starfield-container {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        perspective: 1000px;
+      }
+
+      .nebula {
+        position: absolute;
+        width: 150vw;
+        height: 150vw;
+        border-radius: 50%;
+        filter: blur(180px);
+        opacity: 0.2;
+        z-index: 1;
+        mix-blend-mode: screen;
+        transition: background 4s ease-in-out;
+      }
+
+      .glass-card {
+        background: rgba(8, 8, 16, 0.6);
+        backdrop-filter: blur(60px) saturate(220%);
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        box-shadow: 0 50px 100px -20px rgba(0,0,0,0.9);
+      }
+      
+      .mission-ui {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+      }
+
+      .scanline {
+        width: 100%;
+        height: 100px;
+        z-index: 99;
+        background: linear-gradient(0deg, rgba(0,0,0,0) 0%, rgba(255,255,255,0.03) 50%, rgba(0,0,0,0) 100%);
+        opacity: 0.1;
+        position: fixed;
+        bottom: 100%;
+        animation: scanline 8s linear infinite;
+        pointer-events: none;
+      }
+      @keyframes scanline { 0% { bottom: 100%; } 100% { bottom: -100px; } }
+
+      .shockwave {
+        position: fixed;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,100,0,0.4) 0%, transparent 70%);
+        pointer-events: none;
+        z-index: 4;
+      }
+
+      .shimmer {
+        background: linear-gradient(90deg, transparent, rgba(0,242,255,0.1), transparent);
+        background-size: 200% 100%;
+        animation: shimmer 3s infinite;
+      }
+      @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+
+      .shake {
+        animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both infinite;
+      }
+      @keyframes shake {
+        10%, 90% { transform: translate3d(-2px, -1px, 0); }
+        20%, 80% { transform: translate3d(3px, 1px, 0); }
+        30%, 50%, 70% { transform: translate3d(-5px, -2px, 0); }
+        40%, 60% { transform: translate3d(5px, 2px, 0); }
+      }
+
+      .chromatic-aberration {
+        filter: drop-shadow(2px 0px 0px rgba(255,0,0,0.5)) drop-shadow(-2px 0px 0px rgba(0,255,255,0.5));
+      }
+
+      ::-webkit-scrollbar { width: 4px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 10px; }
+    </style>
+    <script type="importmap">
+    {
+      "imports": {
+        "react/": "https://esm.sh/react@^19.2.4/",
+        "react": "https://esm.sh/react@^19.2.4",
+        "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
+        "react-dom/": "https://esm.sh/react-dom@^19.2.4/"
+      }
+    }
+    </script>
+  <link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="custom-cursor"></div>
+    <div id="root"></div>
+    <div class="scanline"></div>
+    <div class="shockwave" id="shockwave"></div>
+    <canvas id="particle-canvas"></canvas>
+    <div class="starfield-container" id="starfield">
+      <div class="nebula" id="nebula-1" style="top: -20%; left: -20%; background: var(--nebula-1);"></div>
+      <div class="nebula" id="nebula-2" style="bottom: -20%; right: -20%; background: var(--nebula-2);"></div>
+    </div>
+    <script>
+      const canvas = document.getElementById('particle-canvas');
+      const ctx = canvas.getContext('2d');
+      const cursor = document.getElementById('custom-cursor');
+      let particles = [];
+      
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      const COLORS = ['#00f2ff', '#ff00ff', '#f0f0f0', '#00ffaa'];
+
+      class Particle {
+        constructor(x, y, type = 'star') {
+          this.x = x;
+          this.y = y;
+          this.type = type;
+          
+          if (type === 'energy') {
+            this.size = Math.random() * 2 + 1;
+            this.speedX = (Math.random() - 0.5) * 4;
+            this.speedY = (Math.random() - 0.5) * 4;
+            this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+            this.decay = 0.02;
+          } else if (type === 'flame') {
+            this.size = Math.random() * 6 + 2;
+            this.speedX = (Math.random() - 0.5) * 10;
+            this.speedY = (Math.random() * 15 + 10);
+            this.color = Math.random() > 0.4 ? `rgba(255, ${80 + Math.random() * 120}, 20, ${Math.random() * 0.8 + 0.2})` : `rgba(0, 240, 255, 0.6)`;
+            this.decay = 0.02;
+          } else {
+            this.size = Math.random() * 1.2 + 0.2;
+            this.speedX = (Math.random() - 0.5) * 0.05;
+            this.speedY = (Math.random() - 0.5) * 0.05;
+            this.color = `rgba(255, 255, 255, ${Math.random() * 0.4 + 0.3})`;
+            this.decay = 0.001;
+          }
+          
+          this.life = 1;
+        }
+        update() {
+          this.x += this.speedX;
+          this.y += this.speedY;
+          this.life -= this.decay;
+        }
+        draw() {
+          if (this.life <= 0) return;
+          ctx.globalAlpha = this.life;
+          ctx.fillStyle = this.color;
+          if (this.type === 'flame' || this.type === 'energy') {
+            ctx.shadowBlur = this.type === 'energy' ? 5 : 10;
+            ctx.shadowColor = this.color;
+          }
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      // Initialize background stars
+      for(let i=0; i<400; i++) {
+        particles.push(new Particle(Math.random() * window.innerWidth, Math.random() * window.innerHeight, 'star'));
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        // Move professional cursor
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+
+        // Enhanced effect from cursor: vibrant energy particles
+        for (let i = 0; i < 3; i++) {
+          particles.push(new Particle(e.clientX, e.clientY, 'energy'));
+        }
+      });
+
+      window.addEventListener('mousedown', () => cursor.classList.add('cursor-clicking'));
+      window.addEventListener('mouseup', () => cursor.classList.remove('cursor-clicking'));
+
+      // Listen for interactive elements to scale cursor
+      document.addEventListener('mouseover', (e) => {
+        if (e.target.closest('button, a, input')) {
+          cursor.classList.add('cursor-hover');
+        }
+      });
+      document.addEventListener('mouseout', (e) => {
+        if (e.target.closest('button, a, input')) {
+          cursor.classList.remove('cursor-hover');
+        }
+      });
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].update();
+          particles[i].draw();
+          if (particles[i].life <= 0) {
+            if (particles[i].type === 'star' && particles[i].decay < 0.01) {
+              particles[i] = new Particle(Math.random() * window.innerWidth, Math.random() * window.innerHeight, 'star');
+            } else {
+              particles.splice(i, 1);
+              i--;
+            }
+          }
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+
+      window.spawnFlame = (x, y) => {
+        for(let i=0; i<12; i++) particles.push(new Particle(x, y, 'flame'));
+      }
+    </script>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>
